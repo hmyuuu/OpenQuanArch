@@ -1,0 +1,85 @@
+{
+  "id": "QA-900001",
+  "slug": "bivariate-bicycle-qldpc-syndrome-schedule",
+  "title": "Minimum-depth hook-safe syndrome-extraction schedules for bivariate bicycle qLDPC codes",
+  "domain": "qldpc",
+  "profile": "witness",
+  "status": "proposed",
+  "priority": 1,
+  "origin": {
+    "legacy_id": null,
+    "collection": "OpenQuanArch literature seed",
+    "source": "literature:bravyi2024-breuckmann2021-tremblay2022",
+    "literature": "open"
+  },
+  "poser": {
+    "agent": "literature-curator",
+    "family": "google",
+    "session": "seed-openquanarch-2026-12-23"
+  },
+  "statement": "For the bivariate bicycle qLDPC codes [[72, 12, 6]], [[90, 8, 10]], and [[144, 12, 12]] introduced by Bravyi et al. (Nature 2024), standard syndrome-extraction circuits use 7 CNOT layers (8 total timesteps including reset/measure) over a degree-6 biplanar Tanner graph. Find minimum-depth non-overlapping CNOT syndrome-extraction schedules (and biplanar two-layer routing assignments) that preserve all stabilizer commutation constraints and strictly maintain the full circuit-level effective distance d_eff = d against single-fault hook errors, while minimizing CNOT depth T_cnot and worst-case data-qubit idle slots.",
+  "next_step": "Formulate the exact edge-coloring + commutation + hook-error distance check for [[72, 12, 6]] and test whether T_cnot = 6 achieves d_eff = 6 or certify impossibility.",
+  "open_part": "Whether T_cnot = 6 (the degree lower bound) can preserve full circuit-level distance d_eff = d for [[72, 12, 6]], [[90, 8, 10]], or [[144, 12, 12]], or whether T_cnot = 7 is strictly required.",
+  "known": [
+    {
+      "instance": "[[72, 12, 6]], [[90, 8, 10]], [[144, 12, 12]] bivariate bicycle codes",
+      "lower": "6 CNOT layers (Tanner graph degree = 6)",
+      "upper": "7 CNOT layers (Bravyi et al. Nature 2024)",
+      "status": "open exact gap: 6 vs 7 CNOT layers at full d_eff = d",
+      "source": "arXiv:2308.07915"
+    }
+  ],
+  "answer_type": "exact CNOT schedule (list of parallel CNOT layers) + commutation & circuit-distance certificate (JSON)",
+  "acceptance": {
+    "checker": "checker/check.py",
+    "rule": "Checker builds the exact parity-check matrices H_X, H_Z of the bivariate bicycle code, verifies every stabilizer edge appears exactly once with no qubit conflicts per layer, verifies exact CSS stabilizer propagation (no residual X/Z check entanglement), and checks circuit-level hook-error distance d_eff = d via exact minimum-weight undetected fault search / SAT-ILP certificate.",
+    "upper_certificate": "Explicit parallel CNOT layer schedule achieving T_cnot and verified d_eff = d.",
+    "lower_certificate": "UNSAT / DRAT or MILP proof certifying no T_cnot = 6 schedule satisfies commutation and d_eff = d.",
+    "improvement_threshold": 1,
+    "python": "system",
+    "check_minutes": 10,
+    "verifier": "required",
+    "inputs": []
+  },
+  "falsifier": "Any qubit appearing twice in one layer, any unmeasured Tanner edge, non-commuting check propagation, or an explicit fault combination of weight < d causing an undetected logical error.",
+  "vacuity_check": "A schedule that drops stabilizers, violates single-qubit-per-timestep exclusivity, or loses effective distance (d_eff < d) must fail.",
+  "metric": {
+    "text": "Tuple (T_cnot, max_idle_slots) on [[72, 12, 6]] and [[144, 12, 12]] subject to d_eff = d; smaller is better.",
+    "name": "cnot_layers",
+    "direction": "min",
+    "unit": "layers"
+  },
+  "milestones": {
+    "L1": "Reproduce exact 7-layer Bravyi et al. schedule for [[72, 12, 6]] with verified commutation and d_eff = 6.",
+    "L2": "Either find a valid 6-layer full-distance schedule for [[72, 12, 6]] OR certify via exact SAT/ILP proof that T_cnot = 6 is impossible for [[72, 12, 6]].",
+    "L3": "Settle T_cnot = 6 vs 7 (and minimize idle slots) across all three codes [[72, 12, 6]], [[90, 8, 10]], and [[144, 12, 12]] at full d_eff = d.",
+    "L4": "Machine-verified certificate (DRAT / Lean) settling optimal hook-safe syndrome depth for the bivariate bicycle code family."
+  },
+  "budget": {
+    "class": "M",
+    "ram_gib": 4,
+    "wall_minutes": 90,
+    "colab": false
+  },
+  "hardware": "none",
+  "notes_for_solver": "All three bivariate bicycle codes are explicitly defined by small cyclic polynomial pairs (A, B) over F_2[x, y]/(x^l - 1, y^m - 1) in Table 1 of Bravyi et al. (Nature 2024).",
+  "related": [
+    "QA-900002",
+    "QA-900003"
+  ],
+  "legacy_results": [],
+  "refs": [
+    {
+      "text": "Bravyi, Cross, Gambetta, Maslov, Rall & Yoder, High-threshold and low-overhead fault-tolerant quantum memory, Nature 627, 778-782 (2024), arXiv:2308.07915",
+      "url": "https://arxiv.org/abs/2308.07915"
+    },
+    {
+      "text": "Breuckmann & Eberhardt, Quantum Low-Density Parity-Check Codes, PRX Quantum 2, 040101 (2021), arXiv:2103.06309",
+      "url": "https://arxiv.org/abs/2103.06309"
+    },
+    {
+      "text": "Tremblay, Delfosse & Beverland, Constant-Overhead Quantum Error Correction with Thin Planar Connectivity, Phys. Rev. Lett. 129, 050504 (2022), arXiv:2109.14609",
+      "url": "https://arxiv.org/abs/2109.14609"
+    }
+  ]
+}

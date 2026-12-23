@@ -1,0 +1,92 @@
+{
+  "id": "QA-900002",
+  "slug": "modular-qpu-ebit-optimal-circuit-distribution",
+  "title": "Optimal Bell-pair (ebit) budgets and makespan schedules for distributed quantum circuits on modular QPUs",
+  "domain": "modular",
+  "profile": "witness",
+  "status": "proposed",
+  "priority": 1,
+  "origin": {
+    "legacy_id": null,
+    "collection": "OpenQuanArch literature seed",
+    "source": "literature:eisert2000-andresmartinez2019-baker2020",
+    "literature": "open"
+  },
+  "poser": {
+    "agent": "literature-curator",
+    "family": "google",
+    "session": "seed-openquanarch-2026-12-23"
+  },
+  "statement": "Consider compiling canonical structured quantum circuits (QFT-n, Cuccaro ripple-carry adder, and 2D transverse-field Ising Trotter layers for n in {12, 16, 24}) onto K in {2, 4} homogeneous QPU modules of capacity C = n/K + 1 qubits (including 1 communication qubit per module) supporting both nonlocal gate teleportation (with cat-entangler bundling of commuting controls) and qubit teleportation, each costing 1 Bell pair (ebit). Find explicit valid distributed execution schedules minimizing total ebit count E and paired cut-based / MILP lower-bound certificates proving optimality or narrowing the optimality gap strictly below static hypergraph-partitioning and time-sliced heuristics.",
+  "next_step": "Build exact benchmark circuits (QFT-12, QFT-16, Cuccaro-12) and compute both cat-entangler-aware optimal ebit schedules and exact lower bounds for K = 2 and K = 4.",
+  "open_part": "Exact minimum ebit count E*(circuit, K) when simultaneously allowing cat-entangler bundling AND dynamic qubit teleportation across time slices.",
+  "known": [
+    {
+      "instance": "Single nonlocal CNOT via LOCC + ebits",
+      "lower": "1 ebit",
+      "upper": "1 ebit",
+      "status": "solved (Eisert et al. 2000)",
+      "source": "arXiv:quant-ph/0005101"
+    },
+    {
+      "instance": "QFT-n, Cuccaro adder over K=2, 4 modules with dynamic teleportation + cat-entangling",
+      "lower": "open tight cut/flow lower bound",
+      "upper": "hypergraph / time-sliced heuristics (Andres-Martinez & Heunen 2019; Baker et al. 2020)",
+      "status": "open optimality gap",
+      "source": "arXiv:2005.12259"
+    }
+  ],
+  "answer_type": "distributed schedule (module assignments, cat-entangler bundles, teleportations) + lower-bound certificate (JSON)",
+  "acceptance": {
+    "checker": "checker/check.py",
+    "rule": "Checker replays the distributed schedule step by step, verifying module capacity C never overflows, every gate in the logical circuit executes in valid DAG dependency order (and preserves exact unitary semantics on small instances), tallies exact ebits E consumed by all cat-entanglers and teleportations, and checks any submitted lower-bound dual certificate.",
+    "upper_certificate": "Explicit valid distributed schedule with verified ebit count E.",
+    "lower_certificate": "Exact MILP dual / temporal-cut lower bound certifying E >= E_LB.",
+    "improvement_threshold": 1,
+    "python": "system",
+    "check_minutes": 10,
+    "verifier": "required",
+    "inputs": []
+  },
+  "falsifier": "Capacity overflow in any module, DAG dependency violation, unexecuted logical gate, or undercounted ebit cost.",
+  "vacuity_check": "A static owner-computes mapping with no cat-entangling or teleportation, or a schedule that exceeds module qubit capacity C, must fail L2+.",
+  "metric": {
+    "text": "Total ebits E summed across the canonical 6-circuit benchmark suite (QFT-12/16, Cuccaro-12/16, Ising-12/16 on K=4); smaller is better.",
+    "name": "total_ebits",
+    "direction": "min",
+    "unit": "ebits"
+  },
+  "milestones": {
+    "L1": "Valid distributed schedules beating static partitioning by >= 25% total ebits on K=2, n=12 benchmarks.",
+    "L2": "Valid schedules combining cat-entangling + dynamic teleportation beating time-sliced heuristic baselines by >= 15% on K=4, n=16.",
+    "L3": "Certified exact minimum ebit counts (gap = 0) for all n=12 benchmarks on K=2, 4 and tight lower bounds (gap <= 10%) for n=16.",
+    "L4": "Machine-verified closed-form optimal ebit scaling theorem + exact constructive scheduler for QFT-n and Cuccaro-n for arbitrary n, K."
+  },
+  "budget": {
+    "class": "M",
+    "ram_gib": 4,
+    "wall_minutes": 90,
+    "colab": false
+  },
+  "hardware": "none",
+  "notes_for_solver": "In QFT-n, all controlled-phase gates sharing a control qubit commute and can be bundled via a single cat-entangler per remote module, dramatically lowering ebit count compared to per-gate teleportation.",
+  "related": [
+    "QA-900001",
+    "QA-900003"
+  ],
+  "legacy_results": [],
+  "refs": [
+    {
+      "text": "Baker, Duckering, Hoover & Chong, Time-Sliced Quantum Circuit Partitioning for Modular Architectures, CF '20 (2020), arXiv:2005.12259",
+      "url": "https://arxiv.org/abs/2005.12259"
+    },
+    {
+      "text": "Andres-Martinez & Heunen, Automated distribution of quantum circuits via hypergraph partitioning, Phys. Rev. A 100, 032308 (2019), arXiv:1811.10972",
+      "url": "https://arxiv.org/abs/1811.10972"
+    },
+    {
+      "text": "Eisert, Jacobs, Papadopoulos & Plenio, Optimal local implementation of nonlocal quantum gates, Phys. Rev. A 62, 052317 (2000), arXiv:quant-ph/0005101",
+      "url": "https://arxiv.org/abs/quant-ph/0005101"
+    }
+  ]
+}

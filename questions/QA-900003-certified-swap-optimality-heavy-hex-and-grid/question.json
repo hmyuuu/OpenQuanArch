@@ -1,0 +1,85 @@
+{
+  "id": "QA-900003",
+  "slug": "certified-swap-optimality-heavy-hex-and-grid",
+  "title": "Exact SWAP-count optimality and certified lower bounds for heavy-hex and 2D-grid qubit routing",
+  "domain": "mapping",
+  "profile": "witness",
+  "status": "proposed",
+  "priority": 2,
+  "origin": {
+    "legacy_id": null,
+    "collection": "OpenQuanArch literature seed",
+    "source": "literature:li2019-cowtan2019-tan2020",
+    "literature": "open"
+  },
+  "poser": {
+    "agent": "literature-curator",
+    "family": "google",
+    "session": "seed-openquanarch-2026-12-23"
+  },
+  "statement": "Heuristic qubit routers such as SABRE (Li et al., ASPLOS 2019) scale to hundreds of qubits but lack optimality guarantees, whereas exact layout synthesizers such as OLSQ (Tan & Cong, ICCAD 2020) often time out beyond ~10-12 qubits on sparse coupling graphs. On standard 2D grids (3x4, 4x4, 4x5) and heavy-hex subgraphs (12, 16, 20, 27 qubits), establish certified minimum SWAP counts—pairing an explicit valid routed circuit witness with a machine-checkable graph-distance / MILP-dual / SAT lower-bound certificate—for canonical structured benchmarks (QFT-n, Cuccaro ripple-carry adder, and 3-regular QAOA interaction graphs), closing the optimality gap to zero on n <= 16 and strictly improving over SABRE on n = 20, 27.",
+  "next_step": "Define the deterministic coupling graphs and benchmark DAGs for n=12, 16, 20, compute SABRE/heuristic baselines, and derive exact SWAP witnesses + lower bounds.",
+  "open_part": "Closing the exact SWAP-count optimality gap on 16- and 20-qubit heavy-hex and 4x4/4x5 grid graphs for QFT and 3-regular QAOA.",
+  "known": [
+    {
+      "instance": "General qubit routing on arbitrary graphs",
+      "lower": "NP-complete (Siraichi et al. 2018; Cowtan et al. 2019)",
+      "upper": "SABRE heuristic / OLSQ exact SMT (n <= ~10-12)",
+      "status": "open exact optima on n = 16, 20, 27 heavy-hex & 2D grid",
+      "source": "arXiv:2007.15671"
+    }
+  ],
+  "answer_type": "initial layout + routed gate/SWAP sequence + lower-bound certificate (JSON)",
+  "acceptance": {
+    "checker": "checker/check.py",
+    "rule": "Checker replays the initial bijection and every SWAP and logical 2-qubit gate on the fixed coupling graph, verifies every 2-qubit gate acts on an adjacent physical edge and respects exact circuit DAG dependencies (or commutation groups for QAOA), counts exact SWAPs, and verifies any submitted lower-bound certificate (e.g., LP dual / token-swapping lower bound / DRAT proof).",
+    "upper_certificate": "Explicit valid initial mapping + routed SWAP/gate schedule.",
+    "lower_certificate": "Machine-checkable dual / DRAT / graph-theoretic lower bound certifying SWAPs >= LB.",
+    "improvement_threshold": 1,
+    "python": "system",
+    "check_minutes": 10,
+    "verifier": "required",
+    "inputs": []
+  },
+  "falsifier": "Any 2-qubit gate scheduled on a non-edge of the coupling graph, invalid permutation, broken DAG dependency, or miscounted SWAPs.",
+  "vacuity_check": "Identity mapping with naive shortest-path SWAP insertion (or an unrouted circuit violating adjacency) must fail L2+.",
+  "metric": {
+    "text": "Sum of exact SWAP counts across the 6 canonical instances (QFT, Cuccaro, QAOA on 16-qubit grid and 16-qubit heavy-hex); smaller is better.",
+    "name": "total_swaps",
+    "direction": "min",
+    "unit": "swaps"
+  },
+  "milestones": {
+    "L1": "Valid routed witnesses beating naive greedy routing by >= 20% across all n=12 grid and heavy-hex benchmarks.",
+    "L2": "Valid routed witnesses beating best-of-100 SABRE trials on n=16 grid and heavy-hex benchmarks.",
+    "L3": "Certified exact SWAP-count optimality (witness == certified lower bound) on all n=12 and n=16 benchmarks.",
+    "L4": "Certified optimality (or <= 5% proven gap) extended to n=20 and 27-qubit heavy-hex benchmarks with machine-verified certificates."
+  },
+  "budget": {
+    "class": "M",
+    "ram_gib": 4,
+    "wall_minutes": 90,
+    "colab": false
+  },
+  "hardware": "none",
+  "notes_for_solver": "For QAOA ZZ-layer benchmarks, all ZZ gates commute; exploiting commutation and subgraph isomorphism dramatically reduces SWAP counts relative to fixed-order DAG routing.",
+  "related": [
+    "QA-900001",
+    "QA-900002"
+  ],
+  "legacy_results": [],
+  "refs": [
+    {
+      "text": "Tan & Cong, Optimal Layout Synthesis for Quantum Computing, ICCAD 2020, arXiv:2007.15671",
+      "url": "https://arxiv.org/abs/2007.15671"
+    },
+    {
+      "text": "Li, Ding & Xie, Tackling the Qubit Mapping Problem for NISQ-Era Quantum Devices (SABRE), ASPLOS 2019, arXiv:1809.02573",
+      "url": "https://arxiv.org/abs/1809.02573"
+    },
+    {
+      "text": "Cowtan, Dilkes, Duncan, Krajenbrink, Simmons & Sivarajah, On the Qubit Routing Problem, TQC 2019, arXiv:1902.08091",
+      "url": "https://arxiv.org/abs/1902.08091"
+    }
+  ]
+}

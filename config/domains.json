@@ -1,0 +1,6 @@
+{
+  "qldpc": "qLDPC & Surface-Code Compilation / Routing",
+  "logical-sched": "Transversal & Logical Gate Scheduling",
+  "modular": "Modular & Distributed QPU Interconnects",
+  "mapping": "Qubit Mapping, Layout & Routing Optimality"
+}
